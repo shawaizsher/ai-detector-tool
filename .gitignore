@@ -1,0 +1,6 @@
+.venv/
+.model/
+.tropa/
+node_modules/
+dist/
+__pycache__/

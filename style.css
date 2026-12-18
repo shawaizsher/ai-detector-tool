@@ -1,0 +1,181 @@
+:root {
+  font-family: "DM Sans Variable", sans-serif;
+  --page: #fcfbf9;
+  --panel: #fff;
+  --ink: #201e20;
+  --muted: #69686e;
+  --quiet: #8b898f;
+  --line: #e8e5e3;
+  --soft: #f7f6f5;
+  --accent: #dd3929;
+  --red: #f34d38;
+  --flagged: #ffd6cc;
+  --uncertain: #ffebbc;
+  --low: #ebe9e8;
+  --shadow: 0 16px 44px -16px #5e39241f, 0 3px 7px #5e392407;
+  color: var(--ink);
+  background: var(--page);
+  font-synthesis: none;
+}
+:root.dark {
+  color-scheme: dark;
+  --page: #181719;
+  --panel: #232225;
+  --ink: #faf7f5;
+  --muted: #bcb8bb;
+  --quiet: #aaa6a9;
+  --line: #3e3a3e;
+  --soft: #2e2b2f;
+  --accent: #ff816d;
+  --flagged: #81392f;
+  --uncertain: #715324;
+  --low: #464349;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+button, textarea { font: inherit; color: inherit; background: none; border: none; padding: 0 }
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  transition: color .16s, background .16s, box-shadow .16s;
+}
+button:hover { color: var(--accent) }
+button:disabled { cursor: wait; opacity: .6 }
+:focus-visible { outline: 3px solid #ff725782; outline-offset: 3px }
+svg { width: 18px; height: 18px; stroke-width: 1.8; flex-shrink: 0 }
+header { border-bottom: 1px solid var(--line); background: var(--panel) }
+.nav, nav, .brand, .actions, .toolbar, .tabs, .counts, .controls, .note {
+  display: flex;
+  align-items: center;
+}
+.nav, .toolbar, .actions { justify-content: space-between }
+.nav { width: min(89%, 1270px); margin: auto; height: 76px }
+.brand { gap: 9px; font-size: 27px; font-weight: 780; letter-spacing: -1.4px }
+.brand svg { width: 35px; height: 35px; stroke-width: 2.2; color: var(--red) }
+nav { gap: 28px }
+nav button { color: var(--ink) }
+nav svg { color: var(--muted) }
+.divider { background: var(--line); width: 1px; height: 22px }
+#theme { width: 32px; height: 36px; margin: 0 -5px }
+#theme svg { width: 20px; height: 20px; color: inherit }
+main { position: relative; isolation: isolate; padding: clamp(48px, 8vh, 94px) 0 42px }
+#wave { position: absolute; inset: 0 0 auto; width: 100%; height: 650px; z-index: -1; pointer-events: none; mask-image: linear-gradient(black 75%, transparent) }
+.intro { text-align: center; padding: 0 20px; margin-bottom: 38px }
+h1 { font-weight: 700; font-size: clamp(40px, 4.6vw, 60px); letter-spacing: -.062em; line-height: 1.12 }
+.intro p { font-size: 18px; letter-spacing: -.02em; color: var(--muted); line-height: 1.5; margin-top: 14px }
+.card {
+  width: min(90%, 960px);
+  margin: auto;
+  background: var(--panel);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.toolbar { height: 69px; padding: 0 30px; border-bottom: 1px solid var(--line) }
+.tabs { gap: 30px; height: 100% }
+.tabs button { position: relative; height: 100%; font-size: 15px; font-weight: 600 }
+.tabs button[aria-pressed=true] { color: var(--accent) }
+.tabs button[aria-pressed=true]::after {
+  content: ""; position: absolute; inset: auto 0 -1px; height: 3px;
+  border-radius: 4px 4px 0 0; background: var(--red);
+}
+#sample { color: var(--muted); font-size: 14px }
+#sample:hover { color: var(--accent) }
+#sample svg { width: 16px }
+#writing, #upload { height: clamp(280px, 36vh, 410px); position: relative }
+textarea, #passages {
+  font-size: 17px; line-height: 1.75; letter-spacing: -.012em;
+  overflow-wrap: anywhere; white-space: pre-wrap;
+}
+textarea { display: block; width: 100%; height: 100%; resize: none; padding: 27px 31px; outline: none !important; caret-color: var(--red) }
+textarea::placeholder { color: var(--quiet); font-size: 18px; opacity: 1 }
+#writing:focus-within { box-shadow: inset 3px 0 #f34d3852 }
+.outline { border-radius: 9px; border: 1px solid var(--line); padding: 10px 15px; color: var(--ink); box-shadow: 0 2px 3px #32200d08 }
+.outline:hover, #drop:hover, #drop.hover { background: var(--soft); border-color: var(--quiet) }
+#paste { position: absolute; top: 76px; left: 31px; font-size: 14px }
+#paste svg { width: 16px; height: 16px }
+#upload { padding: 26px 30px }
+#drop { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; cursor: pointer;
+  border: 1.5px dashed var(--quiet); border-radius: 14px; height: 100%; position: relative; text-align: center }
+#drop svg { color: var(--accent); width: 36px; height: 36px }
+#drop span { color: var(--accent) }
+#drop small, .counts, .note { color: var(--muted); font-size: 14px }
+#file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+#drop:focus-within { outline: 2px solid var(--red) }
+.actions { margin: 0 30px; min-height: 90px; border-top: 1px solid var(--line); gap: 10px }
+.counts { gap: 11px; font-variant-numeric: tabular-nums }
+.counts b { color: var(--quiet) }
+.controls { gap: 22px }
+.primary { background: var(--red); color: white; font-size: 16px; font-weight: 650; border-radius: 12px;
+  padding: 0 26px; height: 50px; gap: 10px; box-shadow: 0 2px 4px #f34d3829, inset 0 1px 1px #ffffff38 }
+.primary:hover { color: white; background: #de3927; box-shadow: 0 4px 12px #f34d3840 }
+.primary svg { width: 21px; height: 21px; stroke-width: 2 }
+.note { gap: 7px; justify-content: center; margin-top: 24px; font-size: 13px }
+.note svg { width: 15px; height: 15px }
+#error { text-align: center; color: var(--accent); padding: 16px 15px 0; font-size: 15px }
+#progress { font-size: 14px; text-align: center; padding: 12px; color: var(--accent); background: var(--soft) }
+dialog { background: var(--panel); color: var(--ink); width: min(92%, 490px); padding: 30px; border: 1px solid var(--line); border-radius: 20px }
+dialog::backdrop { background: #17121566; backdrop-filter: blur(4px) }
+dialog form { float: right }
+dialog h3 { font-size: 16px; margin: 20px 0 6px }
+dialog p, aside p { color: var(--muted); line-height: 1.6; font-size: 15px; margin-bottom: 9px }
+h2 { font-size: 21px; letter-spacing: -.04em }
+.report { display: grid; grid-template-columns: 1fr 290px }
+aside { grid-column: 2; grid-row: 1; padding: 26px; border-left: 1px solid var(--line) }
+#percent { font-size: 52px; line-height: 1.2; font-weight: 700; letter-spacing: -.06em }
+aside strong { font-size: 15px; font-weight: 550 }
+.bar { display: flex; overflow: hidden; border-radius: 8px; height: 9px; margin: 20px 0 }
+.flagged { background: var(--flagged) }
+.uncertain { background: var(--uncertain) }
+.low { background: var(--low) }
+#legend div { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 10px }
+#legend i { width: 13px; height: 13px; border-radius: 4px }
+#legend span { color: var(--muted); margin-left: auto }
+aside p { font-size: 14px; margin: 20px 0 10px }
+aside button { color: var(--accent) }
+#passages { padding: 25px 30px; max-height: 620px; overflow-y: auto }
+mark { color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 3px; padding: 2px 0 }
+@media (max-width: 740px) {
+  .nav { height: 64px }
+  .brand { font-size: 23px; gap: 6px }
+  .brand svg { width: 29px; height: 29px }
+  nav { gap: 15px }
+  nav button { font-size: 13px }
+  nav button[data-info] svg, .divider { display: none }
+  main { padding: 46px 0 30px }
+  .intro { margin-bottom: 28px }
+  .intro p { font-size: 16px; max-width: 365px; margin: 12px auto 0 }
+  .card { width: 93%; border-radius: 17px }
+  .toolbar { padding: 0 16px; height: 59px }
+  .tabs { gap: 17px }
+  .tabs button, #sample { font-size: 13px; gap: 5px }
+  .tabs svg, #sample svg { width: 16px }
+  textarea, #passages { padding: 20px 17px; font-size: 16px }
+  textarea::placeholder { font-size: 16px }
+  #paste { top: 62px; left: 17px }
+  .actions { margin: 0 16px; min-height: 79px }
+  .counts { flex-direction: column; gap: 2px; align-items: start; font-size: 12px }
+  .counts b { display: none }
+  .primary { height: 45px; font-size: 14px; padding: 0 17px; gap: 8px }
+  .controls { gap: 14px }
+  .note { font-size: 12px; margin: 19px auto; padding: 0 10px }
+  .report { display: flex; flex-direction: column }
+  aside { border: 0; border-bottom: 1px solid var(--line); padding: 18px }
+  #percent { font-size: 38px }
+  h2 { font-size: 19px }
+  .bar, aside p { margin: 12px 0 }
+  #upload { padding: 18px }
+}
+@media (max-width: 410px) {
+  #sample svg, .tabs svg { display: none }
+  nav { gap: 10px }
+  .note { font-size: 11px }
+}

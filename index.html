@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfbfa">
+  <title>Trace — AI Text Detector</title>
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand"><i data-lucide="fingerprint"></i>Trace</div>
+      <nav aria-label="Information">
+        <button data-info="method"><i data-lucide="circle-help"></i>How it works</button>
+        <button data-info="privacy"><i data-lucide="shield-check"></i>Privacy</button>
+        <span class="divider"></span>
+        <button id="theme" aria-label="Switch to dark mode"><i data-lucide="moon"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="intro">
+      <h1>AI Text Detector</h1>
+      <p>Check for AI-generated writing and see highlighted passages.</p>
+    </div>
+    <section id="editor" class="card" aria-label="Text to analyze">
+      <div class="toolbar">
+        <div class="tabs">
+          <button id="textTab" aria-pressed="true"><i data-lucide="align-left"></i>Text input</button>
+          <button id="fileTab" aria-pressed="false"><i data-lucide="upload"></i>Upload file</button>
+        </div>
+        <button id="sample"><i data-lucide="flask-conical"></i>Try sample</button>
+      </div>
+      <div id="writing">
+        <textarea aria-label="English text to analyze" id="text" placeholder="Type or paste at least 80 words here..." spellcheck="false"></textarea>
+        <button id="paste" class="outline"><i data-lucide="clipboard"></i>Paste text</button>
+      </div>
+      <div id="upload" hidden>
+        <label for="file" id="drop">
+          <i data-lucide="cloud-upload"></i>
+          <strong>Drop a file here or <span>browse files</span></strong>
+          <small>PDF, DOCX or TXT · Up to 10 MB</small>
+          <input type="file" accept=".pdf,.docx,.txt" id="file">
+        </label>
+      </div>
+      <div class="actions">
+        <div class="counts"><span id="words"></span><b>·</b><span id="characters"></span></div>
+        <div class="controls">
+          <button id="clear" hidden aria-label="Clear text" title="Clear text"><i data-lucide="trash-2"></i></button>
+          <button id="detect" class="primary"><i data-lucide="scan-line"></i>Detect AI</button>
+          <button id="cancel" class="outline" hidden>Cancel</button>
+        </div>
+      </div>
+      <div id="progress" hidden role="status"></div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <section class="card" id="results" hidden aria-label="Scan results">
+      <div class="toolbar">
+        <h2 tabindex="-1">Analysis results</h2>
+        <button id="edit"><i data-lucide="pencil-line"></i>Edit text</button>
+      </div>
+      <div class="report">
+        <aside>
+          <div id="percent"></div>
+          <strong>of words in AI-flagged passages</strong>
+          <div class="bar" aria-hidden="true"></div>
+          <div id="legend"></div>
+          <p>Highlights cover whole passages. False positives and missed AI writing are possible.</p>
+          <button data-info="method">How scoring works <i data-lucide="arrow-up-right"></i></button>
+        </aside>
+        <div id="passages" tabindex="0" aria-label="Analyzed passages"></div>
+      </div>
+      <div class="actions">
+        <button id="copy"><i data-lucide="copy"></i>Copy report</button>
+        <button class="primary" id="restart"><i data-lucide="rotate-ccw"></i>New scan</button>
+      </div>
+    </section>
+    <div class="note"><i data-lucide="lock-keyhole"></i>Your text is never stored or used for training.</div>
+  </main>
+  <dialog id="info" aria-labelledby="dialogTitle">
+    <form method="dialog"><button aria-label="Close"><i data-lucide="x"></i></button></form>
+    <h2 id="dialogTitle"></h2>
+    <div id="details"></div>
+  </dialog>
+  <template id="method">
+    <h3>Start with English prose</h3>
+    <p>Enter at least 80 words and up to 30,000 characters. For documents, check the extracted text before scanning. Scanned images require OCR first.</p>
+    <h3>Read the highlights</h3>
+    <p>Trace groups the text into passages of 80–180 words, preferring paragraph and sentence breaks. The Tropa Mini model looks for patterns of AI generation, editing and paraphrasing.</p>
+    <p>Coral marks scores at or above 97.6%, the model publisher’s suggested cutoff. Amber marks uncertain scores from 50% up to that cutoff. Lower scores are unmarked. These scores cannot establish who wrote a passage.</p>
+    <h3>Interpret the percentage</h3>
+    <p>If 100 of 400 words fall inside coral passages, the result is 25%. Short samples, mixed authorship, formulaic text and writing by English learners can be especially hard to assess. Review drafts and sources before drawing conclusions.</p>
+  </template>
+  <template id="privacy">
+    <h3>Files stay on your device</h3>
+    <p>Your browser extracts text from the document. Selecting Detect AI sends the text to this app’s server for analysis.</p>
+    <h3>Processing is temporary</h3>
+    <p>Trace runs the detector on its own server. It keeps your text in memory during analysis and saves no scan history. Your text stays visible in this tab until you clear it or leave.</p>
+  </template>
+</body>
+</html>
