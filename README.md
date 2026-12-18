@@ -1,15 +1,15 @@
-# Trace · AI text detector
+# Trace · AI text detector and humanizer
 
 Trace scans English prose for patterns associated with AI writing. Paste text or select a TXT, DOCX or text-based PDF up to 10 MB. The browser extracts the document text for review. Only the text is sent to the FastAPI server when you select **Detect AI**. The app keeps no scan history and uses no third-party inference service.
 
 ## Run locally
 
-Use Python 3.12 and Node 22.12+ on Linux. The CPU setup uses about 1.75 GB of model files. Run these commands from the repository root.
+Use Python 3.12, a C++17 compiler and Node 22.12+ on Linux. The CPU setup uses about 4.25 GB of model files. Building llama-cpp-python from source can take several minutes. Run these commands from the repository root.
 
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-.venv/bin/python -m pip install -r requirements.txt
+CC=gcc CXX=g++ CMAKE_BUILD_PARALLEL_LEVEL=3 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python fetch_model.py
 npm ci
 npm run build
@@ -17,6 +17,12 @@ npm run build
 ```
 
 Open [Trace](http://localhost:3000) and select **Try sample** to scan a passage from Lewis Carroll’s *Alice’s Adventures in Wonderland* followed by AI-generated commentary. Run `npm run build` after frontend edits. The model downloader verifies SHA-256 checksums. The server loads the model once and queues inference on a single worker.
+
+## Humanize a draft
+
+Select **Humanizer** or open [the editor](http://localhost:3000/#humanizer). Paste English prose, import a document or switch from a scan report. The local [Open Humanizer 4B](https://huggingface.co/akhaliq/open-humanizer-4b) model rewrites the text in sections using the Q4_K_M weights. Review names, facts and meaning in the two columns before copying. The consistency check switches to light phrase edits or keeps the original section if a capitalized name inside a sentence disappears, if numerical tokens, double-quoted text or links change, if the generation hits the token limit or if the output appears excessively repetitive or different in length. Lines with fewer than five words are kept as written.
+
+Trace automatically checks eligible drafts with the same detector used for a standalone scan. The target is **at most 5% of words in flagged passages**. The comparison uses the unrounded share. Trace tries one more version if a scorable source yields a draft above the target or too short to score. It favors the lower flagged share among scored rewrites. If both score the same, it prefers the version with fewer sections that fell back to light edits. The model can still miss the target. Edit the draft and select **Recheck** to measure your changes, or use **Try again** to generate another version from the original. Text under 80 words can be rewritten but has no detector score.
 
 ## Read a scan
 

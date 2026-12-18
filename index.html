@@ -11,6 +11,10 @@
   <header>
     <div class="nav">
       <div class="brand"><i data-lucide="fingerprint"></i>Trace</div>
+      <div class="tools" role="group" aria-label="Writing tools">
+        <button id="detectorMode" aria-pressed="true"><i data-lucide="scan-line"></i>AI Detector</button>
+        <button id="humanizerMode" aria-pressed="false"><i data-lucide="feather"></i>Humanizer</button>
+      </div>
       <nav aria-label="Information">
         <button data-info="method"><i data-lucide="circle-help"></i>How it works</button>
         <button data-info="privacy"><i data-lucide="shield-check"></i>Privacy</button>
@@ -25,36 +29,54 @@
       <h1>AI Text Detector</h1>
       <p>Check for AI-generated writing and see highlighted passages.</p>
     </div>
-    <section id="editor" class="card" aria-label="Text to analyze">
-      <div class="toolbar">
-        <div class="tabs">
-          <button id="textTab" aria-pressed="true"><i data-lucide="align-left"></i>Text input</button>
-          <button id="fileTab" aria-pressed="false"><i data-lucide="upload"></i>Upload file</button>
+    <div id="workspace" class="card">
+      <section id="editor" aria-label="Original text">
+        <div class="toolbar">
+          <div class="tabs">
+            <button id="textTab" aria-pressed="true"><i data-lucide="align-left"></i>Text input</button>
+            <button id="fileTab" aria-pressed="false"><i data-lucide="upload"></i>Upload file</button>
+          </div>
+          <button id="sample"><i data-lucide="flask-conical"></i>Try sample</button>
         </div>
-        <button id="sample"><i data-lucide="flask-conical"></i>Try sample</button>
-      </div>
-      <div id="writing">
-        <textarea aria-label="English text to analyze" id="text" placeholder="Type or paste at least 80 words here..." spellcheck="false"></textarea>
-        <button id="paste" class="outline"><i data-lucide="clipboard"></i>Paste text</button>
-      </div>
-      <div id="upload" hidden>
-        <label for="file" id="drop">
-          <i data-lucide="cloud-upload"></i>
-          <strong>Drop a file here or <span>browse files</span></strong>
-          <small>PDF, DOCX or TXT · Up to 10 MB</small>
-          <input type="file" accept=".pdf,.docx,.txt" id="file">
-        </label>
-      </div>
-      <div class="actions">
-        <div class="counts"><span id="words"></span><b>·</b><span id="characters"></span></div>
-        <div class="controls">
-          <button id="clear" hidden aria-label="Clear text" title="Clear text"><i data-lucide="trash-2"></i></button>
-          <button id="detect" class="primary"><i data-lucide="scan-line"></i>Detect AI</button>
-          <button id="cancel" class="outline" hidden>Cancel</button>
+        <div id="writing">
+          <textarea aria-label="English text to analyze" id="text" placeholder="Type or paste at least 80 words here..." spellcheck="false"></textarea>
+          <button id="paste" class="outline"><i data-lucide="clipboard"></i>Paste text</button>
         </div>
-      </div>
+        <div id="upload" hidden>
+          <label for="file" id="drop">
+            <i data-lucide="cloud-upload"></i>
+            <strong>Drop a file here or <span>browse files</span></strong>
+            <small>PDF, DOCX or TXT · Up to 10 MB</small>
+            <input type="file" accept=".pdf,.docx,.txt" id="file">
+          </label>
+        </div>
+        <div class="actions">
+          <div class="counts"><span id="words"></span><b>·</b><span id="characters"></span></div>
+          <div class="controls">
+            <button id="clear" hidden aria-label="Clear text" title="Clear text"><i data-lucide="trash-2"></i></button>
+            <button id="detect" class="primary"><i data-lucide="scan-line"></i>Detect AI</button>
+            <button id="humanize" class="primary" hidden><i data-lucide="feather"></i><span>Humanize</span></button>
+            <button id="cancel" class="outline" hidden>Cancel</button>
+          </div>
+        </div>
+      </section>
+      <section id="output" aria-label="Rewritten text" hidden>
+        <div class="toolbar">
+          <h2><i data-lucide="feather"></i>Humanized text</h2>
+          <button id="copyText" disabled><i data-lucide="copy"></i><span>Copy text</span></button>
+        </div>
+        <textarea id="draft" aria-label="Edit humanized text" placeholder="Your rewrite will appear here…" readonly></textarea>
+        <div class="actions">
+          <div class="score">
+            <strong id="coverage" aria-live="polite">AI target ≤ 5%</strong>
+            <span id="target">Measured by Trace after rewriting</span>
+          </div>
+          <button id="recheck" class="outline" hidden><i data-lucide="scan-line"></i>Recheck</button>
+        </div>
+      </section>
       <div id="progress" hidden role="status"></div>
-    </section>
+      <p id="review" hidden></p>
+    </div>
     <p id="error" role="alert" hidden></p>
     <section class="card" id="results" hidden aria-label="Scan results">
       <div class="toolbar">
@@ -74,6 +96,7 @@
       </div>
       <div class="actions">
         <button id="copy"><i data-lucide="copy"></i>Copy report</button>
+        <button id="toHumanizer" class="outline"><i data-lucide="feather"></i>Humanize</button>
         <button class="primary" id="restart"><i data-lucide="rotate-ccw"></i>New scan</button>
       </div>
     </section>
@@ -87,6 +110,9 @@
   <template id="method">
     <h3>Start with English prose</h3>
     <p>Enter at least 80 words and up to 30,000 characters. For documents, check the extracted text before scanning. Scanned images require OCR first.</p>
+    <h3>Rewrite with Humanizer</h3>
+    <p>Start with five or more English words. Compare the draft with your original, check facts and names, and edit the result. Recheck runs the detector on your edits.</p>
+    <p>The target is at most 5% of words in flagged passages. Trace can try a second draft if the first misses the target. Results depend on the text. Trace needs 80 words to score a draft. For a single passage the only possible results are 0% and 100%.</p>
     <h3>Read the highlights</h3>
     <p>Trace groups the text into passages of 80–180 words, preferring paragraph and sentence breaks. The Tropa Mini model looks for patterns of AI generation, editing and paraphrasing.</p>
     <p>Coral marks scores at or above 97.6%, the model publisher’s suggested cutoff. Amber marks uncertain scores from 50% up to that cutoff. Lower scores are unmarked. These scores cannot establish who wrote a passage.</p>
@@ -95,9 +121,9 @@
   </template>
   <template id="privacy">
     <h3>Files stay on your device</h3>
-    <p>Your browser extracts text from the document. Selecting Detect AI sends the text to this app’s server for analysis.</p>
+    <p>Your browser extracts text from the document. Scanning or rewriting sends the text to this app’s server. Trace also scans eligible rewrites automatically.</p>
     <h3>Processing is temporary</h3>
-    <p>Trace runs the detector on its own server. It keeps your text in memory during analysis and saves no scan history. Your text stays visible in this tab until you clear it or leave.</p>
+    <p>Both models run on this app’s server. Trace saves no scan or rewrite history. Your text stays visible in this tab until you clear it or leave.</p>
   </template>
 </body>
 </html>
