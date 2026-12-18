@@ -259,7 +259,7 @@ function showReport(parts) {
   byId("copy").onclick = async () => {
     const report = parts.map(p => `[${labels[p.label]}] ${p.text.trim()}`).join("\n\n");
     try {
-      await navigator.clipboard.writeText(`Trace — ${percentage} of words in AI-flagged passages. Estimates can be wrong.\n\n${report}`);
+      await navigator.clipboard.writeText(`Trace | ${percentage} of words in AI-flagged passages. Estimates can be wrong.\n\n${report}`);
       byId("copy").lastChild.textContent = "Copied";
     } catch {
       message("Clipboard access blocked. Select and copy the results manually.");
@@ -296,7 +296,7 @@ function setMode(humanizer) {
   byId("humanizerMode").setAttribute("aria-pressed", String(rewriting));
   byId("detectorMode").setAttribute("aria-pressed", String(!rewriting));
   const title = rewriting ? "AI Humanizer" : "AI Text Detector";
-  document.title = "Trace — " + title;
+  document.title = "Trace | " + title;
   document.querySelector("h1").textContent = title;
   document.querySelector(".intro p").textContent = rewriting
     ? "Rewrite your text in a natural voice and compare it with the original."

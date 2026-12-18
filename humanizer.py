@@ -12,7 +12,7 @@ SYSTEM = (
     "varied sentence lengths and concrete language. Keep roughly the same word count and every "
     "supporting detail. Keep all names, places, amounts, dates, quotes and links exactly. "
     "Preserve the point of view and level of certainty. Avoid stock introductions and generic "
-    "conclusions. Never add claims or examples. Return just the edited passage."
+    "conclusions. Avoid em dashes. Never add claims or examples. Return just the edited passage."
 )
 PROTECTED = re.compile(r'https?://[^\s]+|[\w.+-]+@[\w.-]+|“[^”]+”|"[^"\n]+"|[-+]?\d+(?:[.,:/-]\d+)*%?')
 
@@ -103,6 +103,13 @@ def light_edit(source):
     return draft if safe_edit(source, draft) else source
 
 
+def remove_em_dashes(text):
+    text = re.sub(r"(?m)^[ \t]*\u2014+[ \t]*", "", text)
+    text = re.sub(r"[ \t]*\u2014+[ \t]*(?=[.,!?;:]|$)", "", text, flags=re.MULTILINE)
+    text = re.sub(r"(?<=[.,!?;:])[ \t]*\u2014+[ \t]*", " ", text)
+    return re.sub(r"[ \t]*\u2014+[ \t]*", ", ", text)
+
+
 def rewrite(text, alternate=False):
     model = writer()
     prefix = f"<|im_start|>system\n{SYSTEM}<|im_end|>\n<|im_start|>user\n"
@@ -119,7 +126,7 @@ def rewrite(text, alternate=False):
     for part in sections(text):
         source = part.strip()
         if len(WORD.findall(source)) < 5:
-            output += part
+            output += remove_em_dashes(part)
             continue
         # Treat user text as ordinary tokens, even if it contains chat delimiters.
         tokens = model.tokenize(source.encode(), add_bos=False, special=False)
@@ -139,11 +146,11 @@ def rewrite(text, alternate=False):
             completed = choice["finish_reason"] == "stop"
             draft += choice["text"]
             if choice["text"]:
-                yield {"delta": choice["text"]}
+                yield {"delta": choice["text"].replace("\u2014", ", ")}
         draft = draft.strip()
         if not completed or draft == source or not safe_edit(source, draft):
             draft = light_edit(source)
             restored += 1
-        output += lead + draft + tail
+        output += lead + remove_em_dashes(draft) + tail
         yield {"preview": output}
     yield {"result": output, "restored": restored}
